@@ -15,6 +15,8 @@ atrás do site inteiro, e a rolagem conta uma história com ele:
 6. Em *Parceria* correm num **infinito**; na equipe viram poeira ao fundo.
 7. No contato voltam para dentro da cápsula; no rodapé escrevem **M7**.
 
+**No ar:** https://kayquem7.github.io/site-m7-v4/
+
 **Local:** `http://localhost:8317/v4/` (o `launch.json` da raiz já serve a pasta).
 `?flat` na URL força o modo sem 3D, para conferir o plano B.
 
