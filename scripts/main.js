@@ -276,7 +276,7 @@ if (fine && !reduced) {
     el.addEventListener("pointermove", e => {
       if (!r) r = el.getBoundingClientRect();
       const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-      el.style.transform = `translate(${x * 0.25}px,${y * 0.38}px)`;
+      el.style.transform = `translate(${x * 0.15}px,${y * 0.2}px)`;
     });
     el.addEventListener("pointerleave", () => { el.style.transform = ""; r = null; });
   });
@@ -287,7 +287,7 @@ if (fine && !reduced) {
     el.addEventListener("pointermove", e => {
       if (!r) r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      card.style.transform = `rotateY(${(px - 0.5) * 11}deg) rotateX(${(0.5 - py) * 11}deg) translateY(-6px)`;
+      card.style.transform = `rotateY(${(px - 0.5) * 6}deg) rotateX(${(0.5 - py) * 6}deg) translateY(-4px)`;
       card.style.setProperty("--gx", px * 100 + "%");
       card.style.setProperty("--gy", py * 100 + "%");
     });

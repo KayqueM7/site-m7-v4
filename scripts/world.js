@@ -12,8 +12,9 @@
    (capítulo, passo, quanto a cápsula abriu) e os retângulos dos palcos.
    A cena se arruma sozinha em torno disso a cada quadro.
 
-   Pós-processamento: bloom + uma passada final que faz tone mapping
-   (ACES), aberração cromática nas bordas e grão — tudo num shader só.
+   Pós-processamento: bloom baixo e com teto (halo, nunca flash) + uma
+   passada final que faz tone mapping (ACES), aberração cromática discreta
+   nas bordas e grão — tudo num shader só.
    ===================================================================== */
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -126,9 +127,8 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
   const key = new THREE.DirectionalLight(0xfff2e8, 2.6); key.position.set(4, 8, 7); scene.add(key);
   const rimL = new THREE.DirectionalLight(0xff6a2a, 2.2); rimL.position.set(-7, -2, 4); scene.add(rimL);
   const fill = new THREE.DirectionalLight(0x88a0ff, 0.5); fill.position.set(-3, 5, -6); scene.add(fill);
-  /* luz que acompanha o ponteiro: é ela que faz a cena "sentir" o mouse */
-  const torch = new THREE.PointLight(0xffc9a8, 0, 14, 1.6);
-  scene.add(torch);
+  /* Sem luz presa ao ponteiro: ela varria reflexos pelas cápsulas e, somada
+     ao bloom, virava um clarão que acendia e apagava a cada movimento. */
 
   applyStudioEnv(renderer, scene);
 
@@ -184,55 +184,6 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
   const beads = new Beads(Q.beads, { fog: scene.fog });
   scene.add(beads.points);
 
-  /* ---------------------------------------------------------------
-     POEIRA DE LENTE — discos desfocados colados na câmera. Não custam
-     nada (uma dúzia de pontos) e são o que dá a sensação de que há ar
-     entre quem olha e a cena: movem-se mais que o fundo com o ponteiro
-     e com a rolagem.
-     --------------------------------------------------------------- */
-  const moteN = mobile ? 7 : 14;
-  const mP = new Float32Array(moteN * 3), mS = new Float32Array(moteN), mA = new Float32Array(moteN), mH = new Float32Array(moteN);
-  for (let i = 0; i < moteN; i++) {
-    mP[i * 3] = rand(-1, 1); mP[i * 3 + 1] = rand(-1, 1); mP[i * 3 + 2] = rand(6, 11.5);
-    mS[i] = rand(30, 110); mA[i] = rand(0.016, 0.042); mH[i] = rand(0, 6.28);
-  }
-  const moteGeo = new THREE.BufferGeometry();
-  moteGeo.setAttribute("position", new THREE.BufferAttribute(mP, 3));
-  moteGeo.setAttribute("aSize", new THREE.BufferAttribute(mS, 1));
-  moteGeo.setAttribute("aAlpha", new THREE.BufferAttribute(mA, 1));
-  moteGeo.setAttribute("aPhase", new THREE.BufferAttribute(mH, 1));
-  const moteU = { uTime: { value: 0 }, uScroll: { value: 0 }, uScale: { value: 1 }, uSpan: { value: new THREE.Vector2(20, 10) }, uColor: { value: new THREE.Color("#FF8A4C") } };
-  const motes = new THREE.Points(moteGeo, new THREE.ShaderMaterial({
-    uniforms: moteU, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false,
-    vertexShader: /* glsl */`
-      attribute float aSize, aAlpha, aPhase;
-      uniform float uTime, uScroll, uScale;
-      uniform vec2 uSpan;
-      varying float vA;
-      void main(){
-        vec3 p = position;
-        float near = (16.0 - p.z) / 16.0;                       // o que está perto enxerga menos mundo
-        p.x = p.x * uSpan.x * 0.56 * near + sin(uTime * 0.13 + aPhase) * 0.22 * near;
-        float y = p.y + uScroll * (0.3 + aPhase * 0.05) + uTime * 0.006;
-        p.y = (fract(y * 0.5 + 0.5) * 2.0 - 1.0) * uSpan.y * 0.66 * near;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-        gl_PointSize = aSize * uScale;
-        vA = aAlpha;
-      }`,
-    fragmentShader: /* glsl */`
-      uniform vec3 uColor;
-      varying float vA;
-      void main(){
-        float d = length(gl_PointCoord - 0.5) * 2.0;
-        // disco de bokeh: miolo liso, borda um pouco mais acesa
-        float a = smoothstep(1.0, 0.6, d) * (0.62 + 0.38 * smoothstep(0.35, 0.9, d));
-        gl_FragColor = vec4(uColor * a * vA, 1.0);
-      }`
-  }));
-  motes.frustumCulled = false;
-  motes.renderOrder = 10;
-  scene.add(motes);
-
   const molecule = createMolecule({
     renderer, camera, view: ecoView, onFocus, onHover,
     reduced: false, getSize: () => ({ w: W, h: H }), texW: tier === 2 ? 2048 : 1024
@@ -248,7 +199,26 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Q.msaa });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.44, 0.62, 0.98);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.6, 0.98);
+  /* SEM FLASH — o filtro padrão deixa passar toda a energia de um reflexo
+     estourado: um ponto de valor 8 vira um clarão que acende e apaga conforme
+     a cápsula gira ou um grânulo passa na frente de outro. Aqui a entrada do
+     bloom tem teto de luminância: sobra um halo baixo e estável. */
+  bloom.materialHighPassFilter.fragmentShader = /* glsl */`
+    uniform sampler2D tDiffuse;
+    uniform vec3 defaultColor;
+    uniform float defaultOpacity;
+    uniform float luminosityThreshold;
+    uniform float smoothWidth;
+    varying vec2 vUv;
+    void main() {
+      vec4 texel = texture2D( tDiffuse, vUv );
+      float v = luminance( texel.xyz );
+      texel.rgb *= min( 1.0, 1.2 / max( v, 1e-4 ) );
+      float alpha = smoothstep( luminosityThreshold, luminosityThreshold + smoothWidth, v );
+      gl_FragColor = mix( vec4( defaultColor.rgb, defaultOpacity ), texel, alpha );
+    }`;
+  bloom.materialHighPassFilter.needsUpdate = true;
   composer.addPass(bloom);
   const final = new ShaderPass(FinalShader);
   composer.addPass(final);
@@ -272,8 +242,6 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
     spanY = 2 * TAN * CAM_Z;
     spanX = spanY * camera.aspect;
     beads.uniforms.uPx.value = (H * Q.dpr * 0.5) / TAN;
-    moteU.uSpan.value.set(spanX, spanY);
-    moteU.uScale.value = (H * Q.dpr) / 900;
   }
   resize(true);
   /* medir o canvas a cada quadro forçaria layout; o observer avisa só quando muda */
@@ -385,7 +353,7 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
   let cur = "capsula", curT = 0, snapped = false, gain = 1, bsize = 0.8;
   const ENTER = 1.9;
   const ndc = new THREE.Vector2(), caster = new THREE.Raycaster();
-  const ray = { on: false, ox: 0, oy: 0, oz: CAM_Z, dx: 0, dy: 0, dz: -1, radius: 1.5, force: 70, shock: 0 };
+  const ray = { on: false, ox: 0, oy: 0, oz: CAM_Z, dx: 0, dy: 0, dz: -1, radius: 1.2, force: 30, shock: 0 };
   const pin = { x: 0, y: 0, on: false };
   const v3 = new THREE.Vector3();
   let pendingShock = 0;
@@ -404,7 +372,7 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
 
     /* --- entradas, suavizadas --- */
     const nx = (s.ptr.x / W) * 2 - 1, ny = (s.ptr.y / H) * 2 - 1;
-    const ea = 1 - Math.exp(-dt * 5);
+    const ea = 1 - Math.exp(-dt * 3);                      // segue o ponteiro com calma
     mx += (nx - mx) * ea; my += (ny - my) * ea;
     const sv = s.vel / 1000;                               // ~ telas por segundo
     vel += (sv - vel) * (1 - Math.exp(-dt * 8));
@@ -412,7 +380,7 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
     rain += (RAIN[s.chapter] - rain) * (1 - Math.exp(-dt * 2.2));
 
     /* --- câmera: respira com o ponteiro e recua quando a rolagem acelera --- */
-    camera.position.set(mx * 0.7, -my * 0.45, CAM_Z + Math.min(Math.abs(vel) * 0.35, 0.9));
+    camera.position.set(mx * 0.34, -my * 0.22, CAM_Z + Math.min(Math.abs(vel) * 0.35, 0.9));
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
@@ -421,9 +389,6 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
     const o = caster.ray.origin, d = caster.ray.direction;
     ray.on = s.ptr.on; ray.ox = o.x; ray.oy = o.y; ray.oz = o.z; ray.dx = d.x; ray.dy = d.y; ray.dz = d.z;
     ray.shock = pendingShock; pendingShock = 0;
-    const tl = (3.2 - o.z) / d.z;
-    torch.position.set(o.x + d.x * tl, o.y + d.y * tl, 3.2);
-    torch.intensity += ((s.ptr.on ? 24 : 0) - torch.intensity) * ea;
 
     /* --- âncoras --- */
     const st = s.stage;
@@ -442,9 +407,9 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
       e = 1 - Math.pow(1 - enterT, 3.4);                   // desacelera no fim da queda
     }
     const open = late ? 0 : s.open;
-    hero.group.position.set(a.x + mx * 0.3, a.y + Math.sin(t * 0.75) * 0.2 + (1 - e) * (spanY * 1.1 + 5), 0);
+    hero.group.position.set(a.x + mx * 0.12, a.y + Math.sin(t * 0.75) * 0.2 + (1 - e) * (spanY * 1.1 + 5), 0);
     spin += dt * (0.42 + (1 - e) * 7 + Math.min(Math.abs(vel), 3) * 0.5);
-    Qa.setFromEuler(E.set(0.32 + Math.sin(t * 0.55) * 0.1 + my * 0.16, 0, (late ? -0.66 : -0.5) + Math.cos(t * 0.45) * 0.07 + (1 - e) * 2.4));
+    Qa.setFromEuler(E.set(0.32 + Math.sin(t * 0.55) * 0.1 + my * 0.07, 0, (late ? -0.66 : -0.5) + Math.cos(t * 0.45) * 0.07 + (1 - e) * 2.4));
     hero.group.quaternion.copy(Qa).multiply(Qb.setFromAxisAngle(Y, spin));
     hero.group.scale.setScalar(capScale);
     hero.cap.position.set(open * 0.22, open * 1.3, 0);
@@ -471,8 +436,8 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
         const d2 = rx * rx + ry * ry, RR = 2.6;
         if (d2 < RR * RR && d2 > 1e-4) {
           const dd = Math.sqrt(d2), q = 1 - dd / RR;
-          const f = (ray.on ? q * q * 34 * dt : 0) + (ray.shock > 0 ? q * ray.shock * 0.9 : 0);
-          p.vx += (rx / dd) * f; p.vy += (ry / dd) * f; p.kick += f * 0.5;
+          const f = (ray.on ? q * q * 13 * dt : 0) + (ray.shock > 0 ? q * ray.shock * 0.9 : 0);
+          p.vx += (rx / dd) * f; p.vy += (ry / dd) * f; p.kick += f * 0.3;
         }
       }
       p.dx += p.vx * dt; p.dy += p.vy * dt;
@@ -523,10 +488,8 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
     } else pin.on = false;
 
     /* --- render --- */
-    moteU.uTime.value = t;
-    moteU.uScroll.value = (s.sy || 0) / H;
     final.uniforms.uTime.value = t;
-    final.uniforms.uCA.value = 0.0035 + Math.min(Math.abs(vel), 3) * 0.006;
+    final.uniforms.uCA.value = 0.003 + Math.min(Math.abs(vel), 3) * 0.0015;
     composer.render();
   }
 
@@ -575,7 +538,7 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
     /** a abertura terminou: solta a queda da protagonista */
     enter() { if (enterT < 0) enterT = 0; },
     /** clique: onda de choque a partir do ponteiro */
-    shock(power = 9) { pendingShock = power; },
+    shock(power = 5.5) { pendingShock = power; },
     get formation() { return cur; },
     debug: { settle() { enterT = 1; }, forms: FORMS, degrade }
   };

@@ -48,8 +48,8 @@ do palco sai de uma fórmula, sem `getBoundingClientRect` por quadro.
 Sete mil esferas (3 mil no celular) numa única draw call:
 
 - **Cada grânulo é um ponto**, não uma malha. O fragment shader reconstrói a
-  normal a partir do `gl_PointCoord` e pinta a esfera com luz de estúdio. Alguns
-  emitem acima de 1.0 — é o que o bloom pega.
+  normal a partir do `gl_PointCoord` e pinta a esfera com luz de estúdio. Uns
+  poucos emitem um pouco acima de 1.0 — é o que o bloom pega.
 - **A simulação roda na CPU**: uma mola até o alvo, amortecimento e o empurrão
   do ponteiro, num `Float32Array` enviado por quadro (~1 ms). Em troca, trocar
   de alvo no meio do caminho continua suave, sem estado na GPU nem dependência
@@ -58,8 +58,9 @@ Sete mil esferas (3 mil no celular) numa única draw call:
   silhuetas 2D são desenhadas num canvas e amostradas pixel a pixel; hélice e
   caixa são geradas em 3D. O contorno do Brasil é o do Natural Earth (domínio
   público).
-- O ponteiro repele os grânulos (distância até o raio do mouse) e um clique em
-  área vazia solta uma onda de choque.
+- O ponteiro repele os grânulos de leve (distância até o raio do mouse) e um
+  clique em área vazia solta uma onda de choque. A reação ao mouse é contida de
+  propósito: a câmera se desloca pouco e segue o ponteiro devagar.
 
 ## A molécula
 
@@ -84,7 +85,13 @@ cursor mostra o nome da esfera sob o ponteiro.
 
 `EffectComposer` com alvo HalfFloat + MSAA, `UnrealBloomPass` em resolução
 reduzida e **uma** passada final própria que faz tone mapping ACES, sRGB,
-aberração cromática nas bordas (cresce com a velocidade da rolagem) e grão.
+aberração cromática discreta nas bordas e grão.
+
+**Halo, nunca flash.** O filtro de entrada do bloom foi trocado por um com teto
+de luminância: um reflexo estourado contribui o mesmo que um ponto apenas
+claro, então nada acende e apaga quando uma cápsula gira ou um grânulo cruza
+outro. Pelo mesmo motivo não há luz presa ao ponteiro (ela varria reflexos pela
+cena a cada movimento) e o verniz das cápsulas tem o reflexo um pouco aberto.
 
 ## Desempenho
 

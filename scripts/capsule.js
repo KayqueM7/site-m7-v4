@@ -77,10 +77,10 @@ function coat(map, extra) {
     roughness: 0.24,
     metalness: 0,
     clearcoat: 1,                 // é o que faz parecer gelatina e não plástico fosco
-    clearcoatRoughness: 0.06,
+    clearcoatRoughness: 0.15,     // reflexo um pouco aberto: brilho de verniz, sem ponto estourado
     sheen: 0.35,
     sheenColor: new THREE.Color("#ffb37d"),
-    envMapIntensity: 1.35,
+    envMapIntensity: 1.15,
     ...extra
   });
 }
@@ -167,7 +167,7 @@ export function buildHeroCapsule(renderer, { segs = 1 } = {}) {
   const capGeo = halfCapsuleGeometry(22 * segs, 56 * segs, 3, R * 1.012);
   const shell = new THREE.Mesh(capGeo, new THREE.MeshPhysicalMaterial({
     color: 0x000000, roughness: 0.05, metalness: 0, ior: 1.9,
-    clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.1,
+    clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.45,
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false
   }));
   shell.rotation.x = Math.PI;       // calota para cima

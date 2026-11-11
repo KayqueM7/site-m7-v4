@@ -60,7 +60,7 @@ const FRAG = /* glsl */`
     float spec = pow(max(dot(n, H), 0.0), 56.0);
     float rim = pow(1.0 - n.z, 2.6);
 
-    vec3 col = vColor * diff + vec3(1.0) * spec * 0.85 + uRim * rim * 0.5;
+    vec3 col = vColor * diff + vec3(1.0) * spec * 0.55 + uRim * rim * 0.45;
     col += vColor * vGlow;                       // alguns brilham: é o que o bloom pega
     col *= uGain;
     col = mix(col, uFogColor, vFog);
@@ -95,7 +95,8 @@ export class Beads {
       for (; ci < PALETTE.length - 1; ci++) { k -= PALETTE[ci][1]; if (k <= 0) break; }
       const c = cols[ci];
       color[i * 3] = c.r; color[i * 3 + 1] = c.g; color[i * 3 + 2] = c.b;
-      glow[i] = ci < 3 && rnd() < 0.13 ? 1.4 + rnd() * 2.2 : 0;
+      // poucos e brandos: muitos grânulos acesos piscam ao se cruzar
+      glow[i] = ci < 3 && rnd() < 0.08 ? 0.7 + rnd() * 0.9 : 0;
     }
 
     const geo = new THREE.BufferGeometry();
