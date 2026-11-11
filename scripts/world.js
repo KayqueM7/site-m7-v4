@@ -238,6 +238,9 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
     reduced: false, getSize: () => ({ w: W, h: H }), texW: tier === 2 ? 2048 : 1024
   });
   scene.add(molecule.group);
+  // a luz do núcleo fica na raiz da cena, não dentro do grupo: luz que some
+  // junto com o grupo muda a contagem de luzes e recompila todo material
+  scene.add(molecule.glow);
 
   /* ---------------------------------------------------------------
      PÓS-PROCESSAMENTO
@@ -536,8 +539,28 @@ export async function createWorld(canvas, { ecoView, onFocus, onHover }) {
     if (m.emissiveMap) renderer.initTexture(m.emissiveMap);
   });
 
-  /* compila os shaders antes de alguém ver: nada de engasgo no primeiro quadro */
-  try { await renderer.compileAsync(scene, camera); } catch (_) { /* compila no primeiro render */ }
+  /* COMPILAR SEM TRAVAR A PÁGINA
+     O three escolhe a variante de cada shader pelo destino do render (tela
+     ou render target). Compilar "para a tela" e depois desenhar no alvo do
+     composer faz tudo ser compilado de novo — e dessa vez de forma síncrona,
+     travando a thread principal por segundos numa primeira visita (sem
+     cache de shader). Então: compila já com o alvo certo ligado, em
+     paralelo (KHR_parallel_shader_compile), e só segue quando estiver pronto. */
+  const quad = new THREE.PlaneGeometry(2, 2);
+  const passes = new THREE.Scene();          // materiais do bloom: desenham em render target
+  [bloom.materialHighPassFilter, ...(bloom.separableBlurMaterials || []), bloom.compositeMaterial, bloom.blendMaterial]
+    .filter(Boolean).forEach(m => passes.add(new THREE.Mesh(quad, m)));
+  const toScreen = new THREE.Scene();        // passada final: desenha na tela
+  toScreen.add(new THREE.Mesh(quad, final.material));
+  try {
+    renderer.setRenderTarget(composer.readBuffer);
+    const a = renderer.compileAsync(scene, camera);
+    const b = renderer.compileAsync(passes, camera);
+    renderer.setRenderTarget(null);
+    const c = renderer.compileAsync(toScreen, camera);
+    await Promise.all([a, b, c]);
+  } catch (_) { renderer.setRenderTarget(null); /* compila no primeiro render */ }
+  quad.dispose();
 
   /* quadro de aquecimento com TUDO visível (a molécula inclusive): cria
      buffers de geometria e variantes de shader agora, atrás da abertura,

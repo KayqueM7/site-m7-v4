@@ -187,10 +187,11 @@ export function createMolecule({ renderer, camera, view, reduced, onFocus, onHov
   rim.renderOrder = 3;
   group.add(rim);
 
-  /* o núcleo ilumina os nós por dentro da molécula. Fica sempre ligada
-     (intensidade 0 fora de cena): acender/apagar luz recompila shaders. */
+  /* o núcleo ilumina os nós por dentro da molécula. Quem cria o mundo põe
+     esta luz na RAIZ da cena e ela fica sempre ligada (intensidade 0 fora
+     de cena): se ela sumisse junto com o grupo, a contagem de luzes mudaria
+     e todo material iluminado seria recompilado ao entrar e ao sair. */
   const glow = new THREE.PointLight(0xff6a2a, 0, 7.5, 1.8);
-  group.add(glow);
 
   /* ---------------------------------------------------------------
      GIROSCÓPIO — três anéis de aço escovado, cada um com um rolamento.
@@ -538,6 +539,7 @@ export function createMolecule({ renderer, camera, view, reduced, onFocus, onHov
     group.rotation.set(rotX, rotY, 0);
     group.updateMatrixWorld(true);
     group.visible = aw.on;
+    glow.position.copy(group.position);
     if (!aw.on) {                        // fora de cena: desmonta, para remontar ao voltar
       asm = 0; glow.intensity = 0;
       if (lastHit) { lastHit = null; onHover && onHover(null); }
@@ -661,7 +663,7 @@ export function createMolecule({ renderer, camera, view, reduced, onFocus, onHov
   }
 
   const state = {
-    group, update, focusOn, CORE, NODES, hit: null,
+    group, glow, update, focusOn, CORE, NODES, hit: null,
     get dragging() { return dragging; },
     get debug() { return { rotY, rotX, zoom, asm, travado: travado && travado.id, active: active && active.id }; }
   };

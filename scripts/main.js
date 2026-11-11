@@ -109,7 +109,7 @@ function openSite(fast) {
   }, fast ? 700 : 1500);
 }
 
-const timing = { opened: 0, world: 0 };
+const timing = { opened: 0, world: 0, gap: 0, run: 0, hiddenAtLoad: document.hidden };
 let worldSettled = false, minPassed = false;
 const tryOpen = () => { if (minPassed && worldSettled) openSite(false); };
 
@@ -117,8 +117,9 @@ if (reduced) {
   openSite(true);
 } else {
   const run = () => {
+    timing.run = Math.round(performance.now());
     setTimeout(() => { minPassed = true; tryOpen(); }, 1900);     // a marca precisa de ~2 s
-    setTimeout(() => openSite(false), 4200);                      // e nada trava a página
+    setTimeout(() => openSite(false), 3200);                      // e nada trava a página: o 3D entra depois, se atrasar
   };
   // aberta em segundo plano? segura a apresentação até alguém estar olhando
   if (document.hidden) {
@@ -495,6 +496,7 @@ let lastNow = performance.now(), lastSy = scrollY, navAcc = 0, pinOn = false, wa
 
 function tick(now) {
   requestAnimationFrame(tick);
+  if (now - lastNow > timing.gap) timing.gap = Math.round(now - lastNow);   // maior travada da thread principal
   const dt = Math.min((now - lastNow) / 1000, 0.1);
   lastNow = now;
   if (dt <= 0) return;
