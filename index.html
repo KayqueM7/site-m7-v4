@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080A" />
+  <title>M7 Group — Estrutura para quem leva a saúde a sério</title>
+  <meta name="description" content="Um hub de soluções construído para acompanhar a evolução da prática médica. A M7 Group reúne diferentes especialidades que atuam de forma integrada para apoiar médicos, clínicas e empresas do mercado da saúde." />
+
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/logo_branca.png" />
+
+  <link rel="stylesheet" href="styles/main.css?v=1" />
+
+  <meta property="og:title" content="M7 Group — Somos M Possibilidades" />
+  <meta property="og:description" content="Estrutura para quem leva a saúde a sério." />
+  <meta property="og:image" content="assets/logo_laranja.png" />
+  <meta property="og:type" content="website" />
+
+  <script>document.documentElement.className += " js";</script>
+
+  <!-- O three é publicado só sem minificar; o jsDelivr gera o .min sob demanda.
+       A terceira linha troca o import interno do core pela versão minificada. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js"
+    }
+  }
+  </script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js" />
+</head>
+<body>
+
+  <!-- um único palco 3D atrás do site inteiro -->
+  <canvas id="world" class="world" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"></div>
+    <span class="cursor__label"></span>
+  </div>
+
+  <!-- ===================== ABERTURA — a tela abre como uma cápsula ===================== -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__half intro__half--a"></div>
+    <div class="intro__half intro__half--b"></div>
+    <div class="intro__seam"><i></i></div>
+    <div class="intro__stack">
+      <div class="intro__logo"><img src="assets/logo_branca.png" alt="" /></div>
+      <p class="intro__word" id="introWord">M'possibilidades</p>
+    </div>
+  </div>
+
+  <!-- ===================== NAV ===================== -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__brand" data-cursor="início" aria-label="M7 Group">
+      <img src="assets/logo_branca.png" alt="M7 Group" />
+    </a>
+    <nav class="nav__links" aria-label="Menu">
+      <a href="#estrutura" data-cursor="ver">Estrutura</a>
+      <a href="#ecossistema" data-cursor="ver">Ecossistema</a>
+      <a href="#parceria" data-cursor="ver">Parceria</a>
+      <a href="#equipe" data-cursor="ver">Especialistas</a>
+      <a href="#contato" data-cursor="ver">Contato</a>
+    </nav>
+    <a href="https://wa.me/5511966438750" target="_blank" rel="noopener" class="nav__cta magnetic" data-cursor="vamos">
+      <span>Falar com a M7</span>
+      <span class="nav__cta-dot"></span>
+    </a>
+    <button class="nav__burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="mMenu"><span></span><span></span></button>
+  </header>
+
+  <div class="m-menu" id="mMenu" aria-hidden="true">
+    <a href="#estrutura">Estrutura</a>
+    <a href="#ecossistema">Ecossistema</a>
+    <a href="#parceria">Parceria</a>
+    <a href="#equipe">Especialistas</a>
+    <a href="#contato">Contato</a>
+    <a href="https://wa.me/5511966438750" target="_blank" rel="noopener" class="m-menu__wa">WhatsApp →</a>
+  </div>
+
+  <!-- trilho de capítulos: onde você está na história -->
+  <nav class="rail" id="rail" aria-label="Capítulos">
+    <a href="#top" data-rail="hero"><span>Início</span></a>
+    <a href="#manifesto" data-rail="manifesto"><span>Manifesto</span></a>
+    <a href="#estrutura" data-rail="estrutura"><span>Estrutura</span></a>
+    <a href="#ecossistema" data-rail="eco"><span>Ecossistema</span></a>
+    <a href="#numeros" data-rail="stats"><span>Números</span></a>
+    <a href="#parceria" data-rail="parceria"><span>Parceria</span></a>
+    <a href="#equipe" data-rail="equipe"><span>Especialistas</span></a>
+    <a href="#contato" data-rail="cta"><span>Contato</span></a>
+  </nav>
+
+  <main id="top">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" id="hero" data-chapter="hero">
+      <div class="hero__veil" aria-hidden="true"></div>
+      <!-- âncora da cápsula protagonista: o 3D mede este retângulo -->
+      <div class="hero__stage" data-stage="hero" aria-hidden="true"></div>
+
+      <div class="hero__inner">
+        <p class="hero__kicker" data-hero>Hub de soluções para o mercado da saúde</p>
+
+        <h1 class="hero__title">
+          <span class="line" data-split>Estrutura para quem</span>
+          <span class="line" data-split>leva a <em>saúde</em> a sério.</span>
+        </h1>
+
+        <p class="hero__lead" data-hero>
+          Novas terapias ampliam possibilidades de tratamento e o ambiente regulatório exige
+          mais atenção. A M7 Group nasceu para reunir <strong>pessoas, conhecimento e operações</strong>
+          capazes de apoiar esse crescimento com responsabilidade e visão de longo prazo.
+        </p>
+
+        <div class="hero__actions" data-hero>
+          <a href="https://wa.me/5511966438750" target="_blank" rel="noopener" class="btn btn--fill magnetic" data-cursor="WhatsApp">
+            <span>Conversar com um Consultor M7</span>
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="#estrutura" class="btn btn--line magnetic" data-cursor="explorar">
+            <span>Conheça nossa estrutura</span>
+          </a>
+        </div>
+
+        <ul class="hero__facts" data-hero>
+          <li><b data-count="7" data-prefix="+">+7</b><span>anos de experiência no setor</span></li>
+          <li><b data-count="60" data-prefix="+">+60</b><span>consultores especializados</span></li>
+          <li><b data-count="14" data-prefix="+">+14</b><span>estados atendidos presencialmente</span></li>
+        </ul>
+      </div>
+
+      <div class="hero__scroll" data-hero aria-hidden="true">
+        <span class="hero__scroll-line"></span>
+        <span class="hero__scroll-txt">role para abrir a cápsula</span>
+      </div>
+
+      <div class="hero__corner hero__corner--tl" aria-hidden="true">M7<sup>®</sup></div>
+      <div class="hero__corner hero__corner--br" aria-hidden="true">São Paulo · BR</div>
+    </section>
+
+    <!-- ===================== TICKER ===================== -->
+    <section class="ticker" aria-hidden="true">
+      <div class="ticker__row" id="tickerRow">
+        <span>Medicamentos injetáveis</span><i>✦</i>
+        <span>Terapias metabólicas</span><i>✦</i>
+        <span>Medicina personalizada</span><i>✦</i>
+        <span>Logística especializada</span><i>✦</i>
+        <span>Marketing médico</span><i>✦</i>
+        <span>Compliance e governança</span><i>✦</i>
+        <span>Medicamentos injetáveis</span><i>✦</i>
+        <span>Terapias metabólicas</span><i>✦</i>
+        <span>Medicina personalizada</span><i>✦</i>
+        <span>Logística especializada</span><i>✦</i>
+        <span>Marketing médico</span><i>✦</i>
+        <span>Compliance e governança</span><i>✦</i>
+      </div>
+    </section>
+
+    <!-- ===================== MANIFESTO ===================== -->
+    <section class="manifesto" id="manifesto" data-chapter="manifesto">
+      <div class="manifesto__sticky">
+        <div class="manifesto__inner">
+          <p class="manifesto__eyebrow" data-reveal>/ Por que a M7 existe?</p>
+          <p class="manifesto__text" id="manifestoText">
+            Ao invés de olhar apenas para demandas isoladas, buscamos conectar pessoas, conhecimento e soluções que ampliem as formas de atuação dos profissionais da saúde.
+          </p>
+          <p class="manifesto__sign" id="manifestoSign">Chamamos isso de <span class="script">M'possibilidades</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ESTRUTURA ===================== -->
+    <section class="struct" id="estrutura" data-chapter="estrutura">
+      <!-- o trilho dá o comprimento de rolagem; o conteúdo fica preso dentro dele -->
+      <div class="struct__track" id="structTrack">
+      <div class="struct__sticky">
+        <div class="struct__copy">
+          <div class="struct__head">
+            <span class="sec-eyebrow" data-reveal>/ Quem somos</span>
+            <h2 class="sec-title" data-reveal>Nossa estrutura<br/><span class="nb"><em>contempla</em>.</span></h2>
+            <p class="sec-sub" data-reveal>Um hub de soluções construído para acompanhar a evolução da prática médica. A M7 Group reúne diferentes especialidades que atuam de forma integrada para apoiar médicos, clínicas e empresas do mercado da saúde.</p>
+          </div>
+
+          <ol class="struct__list" id="structList">
+            <li class="sitem is-active"><button type="button" data-step="0" data-cursor="ver"><span class="sitem__num">01</span><span class="sitem__name">Medicamentos injetáveis</span></button></li>
+            <li class="sitem"><button type="button" data-step="1" data-cursor="ver"><span class="sitem__num">02</span><span class="sitem__name">Terapias metabólicas</span></button></li>
+            <li class="sitem"><button type="button" data-step="2" data-cursor="ver"><span class="sitem__num">03</span><span class="sitem__name">Soluções para medicina personalizada</span></button></li>
+            <li class="sitem"><button type="button" data-step="3" data-cursor="ver"><span class="sitem__num">04</span><span class="sitem__name">Logística especializada</span></button></li>
+            <li class="sitem"><button type="button" data-step="4" data-cursor="ver"><span class="sitem__num">05</span><span class="sitem__name">Marketing voltado ao mercado médico</span></button></li>
+            <li class="sitem"><button type="button" data-step="5" data-cursor="ver"><span class="sitem__num">06</span><span class="sitem__name">Processos orientados por compliance e governança</span></button></li>
+          </ol>
+        </div>
+
+        <!-- palco dos grânulos: eles se rearranjam no símbolo de cada área -->
+        <div class="struct__stage" data-stage="icon" aria-hidden="true">
+          <span class="struct__ghost" id="structGhost">01</span>
+          <span class="struct__meter"><i id="structMeter"></i></span>
+        </div>
+      </div>
+      </div>
+
+      <p class="struct__foot" data-reveal><span>
+        Cada área possui objetivos específicos. <strong>Trabalhando em conjunto</strong>, elas oferecem uma
+        operação preparada para acompanhar diferentes momentos da jornada de crescimento de nossos clientes.
+      </span></p>
+    </section>
+
+    <!-- ===================== ECOSSISTEMA ===================== -->
+    <section class="eco" id="ecossistema" data-chapter="eco">
+      <div class="eco__head">
+        <span class="sec-eyebrow" data-reveal>/ Diferentes competências</span>
+        <h2 class="sec-title" data-reveal>Em torno de um<br/>mesmo <span class="nb"><em>propósito</em>.</span></h2>
+        <p class="sec-sub" data-reveal>Arraste para girar e clique — ou toque — em cada esfera para ver como a M7 conecta os protagonistas do mercado da saúde.</p>
+      </div>
+
+      <div class="eco__stage" id="ecoStage" data-reveal>
+        <div class="eco__view" id="ecoView" data-stage="eco" data-cursor="girar" role="application" aria-label="Molécula interativa do ecossistema M7">
+          <div class="eco__labels" id="ecoLabels"></div>
+
+          <div class="eco__controls">
+            <button type="button" data-eco="in" aria-label="Aproximar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>
+            </button>
+            <button type="button" data-eco="out" aria-label="Afastar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg>
+            </button>
+            <button type="button" data-eco="reset" aria-label="Recentrar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+          </div>
+
+          <p class="eco__hint" aria-hidden="true">arraste para girar · pinça ou <kbd>Ctrl</kbd>+roda para aproximar</p>
+        </div>
+        <div class="eco__panel" id="ecoPanel" aria-live="polite">
+          <span class="eco__panel-tag" id="ecoTag">M7 Group</span>
+          <h3 id="ecoTitle">O centro da engrenagem</h3>
+          <p id="ecoDesc">A M7 reúne diferentes especialidades que atuam de forma integrada para apoiar médicos, clínicas e empresas do mercado da saúde.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== NÚMEROS ===================== -->
+    <section class="stats" id="numeros" data-chapter="stats">
+      <div class="stats__inner">
+        <div class="stats__copy">
+          <div class="stats__head">
+            <span class="sec-eyebrow" data-reveal>/ Saúde do hoje e do amanhã</span>
+            <h2 class="sec-title" data-reveal>Crescimento sustentável exige planejamento.<br/>E planejamento exige <span class="nb"><em>estrutura</em>.</span></h2>
+          </div>
+          <div class="stats__grid">
+            <div class="stat" data-reveal>
+              <div class="stat__num" data-count="7" data-prefix="+">+0</div>
+              <div class="stat__label">anos de experiência<br/>no setor</div>
+            </div>
+            <div class="stat" data-reveal>
+              <div class="stat__num" data-count="60" data-prefix="+">+0</div>
+              <div class="stat__label">consultores<br/>especializados</div>
+            </div>
+            <div class="stat" data-reveal>
+              <div class="stat__num" data-count="14" data-prefix="+">+0</div>
+              <div class="stat__label">estados atendidos<br/>presencialmente</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- os grânulos desenham o Brasil aqui -->
+        <div class="stats__stage" data-stage="brasil" aria-hidden="true">
+          <span class="pin" id="spPin"><i></i><b>São Paulo</b><em>sede M7</em></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PARCERIA ===================== -->
+    <section class="partner" id="parceria" data-chapter="parceria">
+      <div class="partner__inner">
+        <div class="partner__head">
+          <span class="sec-eyebrow" data-reveal>/ Como começar</span>
+          <h2 class="sec-title" data-reveal>Uma parceria<br/>com a <span class="nb"><em>M7</em>.</span></h2>
+          <div class="partner__stage" data-stage="infinito" aria-hidden="true"></div>
+        </div>
+
+        <div class="partner__body">
+          <p data-reveal><strong>Antes de apresentar soluções, buscamos compreender o contexto.</strong></p>
+          <p data-reveal>Nenhuma clínica ou profissional possui exatamente os mesmos desafios. Nenhum médico percorre o mesmo caminho profissional. Por isso, nossas conversas começam na escuta e na empatia.</p>
+          <p data-reveal>Afinal, entender a realidade de cada operação nos permite identificar necessidades, organizar possibilidades e construir uma proposta alinhada aos objetivos de longo prazo de cada parceiro.</p>
+          <a href="https://wa.me/5511966438750" target="_blank" rel="noopener" class="btn btn--line magnetic" data-cursor="WhatsApp" data-reveal>
+            <span>Quer saber mais sobre como atuamos?</span>
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== EQUIPE ===================== -->
+    <section class="team" id="equipe" data-chapter="equipe">
+      <div class="team__head">
+        <span class="sec-eyebrow" data-reveal>/ Especialistas</span>
+        <h2 class="sec-title" data-reveal>As M'possibilidades<br/>começam pelas <span class="nb"><em>pessoas</em>.</span></h2>
+        <p class="sec-sub" data-reveal>Profissionais que atuam próximos a médicos, clínicas e parceiros comerciais, conectando <strong>conhecimento técnico, visão de mercado e experiência prática</strong>.</p>
+      </div>
+
+      <div class="team__grid">
+        <article class="member tilt" data-reveal>
+          <div class="member__card">
+            <div class="member__photo"><img src="conduzindo-m7/Marcos.jpg" alt="Marcos Alves" loading="lazy" decoding="async" /></div>
+            <div class="member__info">
+              <h3>Marcos Alves</h3>
+              <p class="member__role">CEO da M7 Group</p>
+              <ul class="member__checks">
+                <li>18 anos de Indústria Farmacêutica</li>
+                <li>Gerente Nacional de Demanda</li>
+                <li>Gerente Novos Negócios</li>
+              </ul>
+            </div>
+            <div class="member__social">
+              <a href="https://www.linkedin.com/in/marcos-felipe-alves-506b0372/" target="_blank" rel="noopener" data-cursor="LinkedIn" aria-label="LinkedIn de Marcos Alves"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14zM8.339 18.338v-7.18H5.954v7.18h2.385zm-1.192-8.16a1.382 1.382 0 1 0 0-2.765 1.382 1.382 0 0 0 0 2.765zm10.658 8.16v-3.937c0-2.063-1.099-3.025-2.566-3.025-1.184 0-1.716.652-2.012 1.107v-.95H10.84c.032.674 0 7.18 0 7.18h2.387v-4.01c0-.213.015-.428.078-.58.171-.428.564-.872 1.223-.872.862 0 1.207.657 1.207 1.62v3.842h2.07z"/></svg></a>
+              <a href="mailto:contato@m7groupbr.com" data-cursor="e-mail" aria-label="E-mail da M7 Group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+            </div>
+            <i class="member__glare" aria-hidden="true"></i>
+          </div>
+        </article>
+
+        <article class="member tilt" data-reveal>
+          <div class="member__card">
+            <div class="member__photo"><img src="conduzindo-m7/Gabriela.jpg" alt="Gabriela Moreira" loading="lazy" decoding="async" /></div>
+            <div class="member__info">
+              <h3>Gabriela Moreira</h3>
+              <p class="member__role">Diretora Comercial e Treinamentos</p>
+              <ul class="member__checks">
+                <li>8 anos de Indústria Farmacêutica</li>
+                <li>Key Account Manager</li>
+                <li>Gerente de Treinamento</li>
+                <li>Gerente Distrital</li>
+              </ul>
+            </div>
+            <div class="member__social">
+              <a href="https://www.linkedin.com/in/gmoreira2022/" target="_blank" rel="noopener" data-cursor="LinkedIn" aria-label="LinkedIn de Gabriela Moreira"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14zM8.339 18.338v-7.18H5.954v7.18h2.385zm-1.192-8.16a1.382 1.382 0 1 0 0-2.765 1.382 1.382 0 0 0 0 2.765zm10.658 8.16v-3.937c0-2.063-1.099-3.025-2.566-3.025-1.184 0-1.716.652-2.012 1.107v-.95H10.84c.032.674 0 7.18 0 7.18h2.387v-4.01c0-.213.015-.428.078-.58.171-.428.564-.872 1.223-.872.862 0 1.207.657 1.207 1.62v3.842h2.07z"/></svg></a>
+              <a href="mailto:contato@m7groupbr.com" data-cursor="e-mail" aria-label="E-mail da M7 Group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+            </div>
+            <i class="member__glare" aria-hidden="true"></i>
+          </div>
+        </article>
+
+        <article class="member tilt" data-reveal>
+          <div class="member__card">
+            <div class="member__photo"><img src="conduzindo-m7/Tiago.jpg" alt="Tiago Levy" loading="lazy" decoding="async" /></div>
+            <div class="member__info">
+              <h3>Tiago Levy</h3>
+              <p class="member__role">Diretor Financeiro</p>
+              <ul class="member__checks">
+                <li>15 anos no Setor Financeiro</li>
+                <li>Comércio, Serviços e Saúde</li>
+              </ul>
+            </div>
+            <div class="member__social">
+              <a href="https://www.linkedin.com/in/tiago-levy-2b4000105/" target="_blank" rel="noopener" data-cursor="LinkedIn" aria-label="LinkedIn de Tiago Levy"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14zM8.339 18.338v-7.18H5.954v7.18h2.385zm-1.192-8.16a1.382 1.382 0 1 0 0-2.765 1.382 1.382 0 0 0 0 2.765zm10.658 8.16v-3.937c0-2.063-1.099-3.025-2.566-3.025-1.184 0-1.716.652-2.012 1.107v-.95H10.84c.032.674 0 7.18 0 7.18h2.387v-4.01c0-.213.015-.428.078-.58.171-.428.564-.872 1.223-.872.862 0 1.207.657 1.207 1.62v3.842h2.07z"/></svg></a>
+              <a href="mailto:contato@m7groupbr.com" data-cursor="e-mail" aria-label="E-mail da M7 Group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+            </div>
+            <i class="member__glare" aria-hidden="true"></i>
+          </div>
+        </article>
+
+        <article class="member tilt" data-reveal>
+          <div class="member__card">
+            <div class="member__photo"><img src="conduzindo-m7/Vinicius.jpg" alt="Vinicius de Paula" loading="lazy" decoding="async" /></div>
+            <div class="member__info">
+              <h3>Vinicius de Paula</h3>
+              <p class="member__role">Diretor de Marketing e Eventos</p>
+              <ul class="member__checks">
+                <li>13 anos de Indústria Farmacêutica</li>
+                <li>Gerente de Relacionamento Médico</li>
+                <li>Gerente de Produto</li>
+              </ul>
+            </div>
+            <div class="member__social">
+              <a href="https://www.linkedin.com/in/vinicius-de-paula-0670a9b5/" target="_blank" rel="noopener" data-cursor="LinkedIn" aria-label="LinkedIn de Vinicius de Paula"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14zM8.339 18.338v-7.18H5.954v7.18h2.385zm-1.192-8.16a1.382 1.382 0 1 0 0-2.765 1.382 1.382 0 0 0 0 2.765zm10.658 8.16v-3.937c0-2.063-1.099-3.025-2.566-3.025-1.184 0-1.716.652-2.012 1.107v-.95H10.84c.032.674 0 7.18 0 7.18h2.387v-4.01c0-.213.015-.428.078-.58.171-.428.564-.872 1.223-.872.862 0 1.207.657 1.207 1.62v3.842h2.07z"/></svg></a>
+              <a href="mailto:contato@m7groupbr.com" data-cursor="e-mail" aria-label="E-mail da M7 Group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+            </div>
+            <i class="member__glare" aria-hidden="true"></i>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== CTA ===================== -->
+    <section class="cta" id="contato" data-chapter="cta">
+      <!-- a cápsula volta, fechada, com os grânulos de novo lá dentro -->
+      <div class="cta__stage" data-stage="cta" aria-hidden="true"></div>
+
+      <div class="cta__inner">
+        <p class="cta__eyebrow" data-reveal>/ Entre em contato</p>
+        <h2 class="cta__title">
+          <span class="line" data-split>Somos M Possibilidades.</span>
+          <span class="line" data-split>Somos <em>M7</em>.</span>
+        </h2>
+        <p class="cta__lead" data-reveal>Conhecimento técnico, visão de mercado e experiência: nosso time está pronto para te atender.</p>
+
+        <div class="cta__actions" data-reveal>
+          <a href="https://wa.me/5511966438750" target="_blank" rel="noopener" class="btn btn--fill btn--lg magnetic" data-cursor="WhatsApp">
+            <span>Fale agora com o nosso time</span>
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="mailto:contato@m7groupbr.com" class="btn btn--line btn--lg magnetic" data-cursor="e-mail">
+            <span>contato@m7groupbr.com</span>
+          </a>
+        </div>
+
+        <ul class="cta__info" data-reveal>
+          <li>
+            <span class="cta__info-k">Endereço</span>
+            <span class="cta__info-v">Rua Vilela, 665<br/>Tatuapé · São Paulo/SP · Brasil</span>
+          </li>
+          <li>
+            <span class="cta__info-k">Telefone</span>
+            <a class="cta__info-v" href="https://wa.me/5511966438750" target="_blank" rel="noopener">+55 11 96643-8750</a>
+          </li>
+          <li>
+            <span class="cta__info-k">E-mail</span>
+            <a class="cta__info-v" href="mailto:contato@m7groupbr.com">contato@m7groupbr.com</a>
+          </li>
+        </ul>
+
+        <div class="cta__map" data-reveal data-cursor="clique">
+          <iframe
+            src="https://www.google.com/maps?q=Rua%20Vilela%2C%20665%20-%20Tatuap%C3%A9%2C%20S%C3%A3o%20Paulo%20-%20SP%2C%20Brasil&output=embed"
+            title="Mapa: Rua Vilela, 665 — Tatuapé, São Paulo/SP"
+            loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen></iframe>
+          <a class="cta__map-link" href="https://www.google.com/maps/search/?api=1&query=Rua+Vilela%2C+665+-+Tatuap%C3%A9%2C+S%C3%A3o+Paulo+-+SP" target="_blank" rel="noopener" data-cursor="abrir">
+            <span>Abrir no Google Maps</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+
+        <div class="cta__social" data-reveal>
+          <a href="https://www.instagram.com/m7groupbr" target="_blank" rel="noopener" data-cursor="Instagram" aria-label="Instagram da M7 Group">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/company/m7-group-br" target="_blank" rel="noopener" data-cursor="LinkedIn" aria-label="LinkedIn da M7 Group">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14zM8.339 18.338v-7.18H5.954v7.18h2.385zm-1.192-8.16a1.382 1.382 0 1 0 0-2.765 1.382 1.382 0 0 0 0 2.765zm10.658 8.16v-3.937c0-2.063-1.099-3.025-2.566-3.025-1.184 0-1.716.652-2.012 1.107v-.95H10.84c.032.674 0 7.18 0 7.18h2.387v-4.01c0-.213.015-.428.078-.58.171-.428.564-.872 1.223-.872.862 0 1.207.657 1.207 1.62v3.842h2.07z"/></svg>
+          </a>
+          <a href="https://www.facebook.com/m7groupbr/" target="_blank" rel="noopener" data-cursor="Facebook" aria-label="Facebook da M7 Group">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer" data-chapter="footer">
+    <!-- os grânulos escrevem "M7" aqui; sem 3D, o contorno em CSS assume -->
+    <div class="footer__stage" data-stage="logo" aria-hidden="true"><span class="footer__big">M7</span></div>
+    <div class="footer__row">
+      <img src="assets/logo_branca.png" alt="M7 Group" class="footer__logo" loading="lazy" />
+      <span class="footer__tag script">M'possibilidades</span>
+      <span class="footer__copy">© <span id="year"></span> M7 Group · Todos os direitos reservados</span>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/5511966438750" target="_blank" rel="noopener" class="wa magnetic" data-cursor="WhatsApp" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 0 1 8.413 3.488 11.823 11.823 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zM6.597 20.13l.347.206a9.86 9.86 0 0 0 5.022 1.376h.004c5.448 0 9.886-4.434 9.889-9.885a9.825 9.825 0 0 0-2.896-6.991 9.815 9.815 0 0 0-6.991-2.899c-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 0 0 1.51 5.26l.235.373-1 3.65 3.769-.974zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.497.099-.198.05-.371-.025-.52-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.463 1.065 2.876 1.213 3.074.149.198 2.095 3.2 5.076 4.487.71.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413z"/></svg>
+  </a>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+  <script type="module" src="scripts/main.js?v=1"></script>
+</body>
+</html>
