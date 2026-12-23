@@ -130,8 +130,9 @@ HTML + CSS + JS puro, sem build.
 
 GSAP, SplitText, Lenis (`scripts/vendor/`) e as fontes (`assets/fonts/`, só o
 recorte latino) ficam no próprio site: carregados de fora, um servidor lento
-prendia o visitante na abertura. Para atualizar, troque o arquivo e o `?v=` no
-`index.html`. Só o three continua na CDN, e a página não espera por ele.
+prendia o visitante na abertura. Para atualizar, troque o arquivo e o `?v=` dele
+(scripts no `index.html`, fontes no topo do `main.css`). Só o three continua na
+CDN, e a página não espera por ele.
 
 ```
 v4/

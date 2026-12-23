@@ -585,12 +585,17 @@ requestAnimationFrame(tick);
 const canvas = $("#world");
 const webgl = () => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (_) { return false; } };
 const flat = () => {
-  // o plano B encurta a página; se já tem gente lendo, a seção dela fica no lugar
-  const el = chapters[state.chapter].el, y = el.getBoundingClientRect().top;
+  // o plano B encurta a página. Com gente lendo: espera a rolagem parar e
+  // mantém no lugar o texto que está mais perto do meio da tela
+  if (opened && lenis && lenis.isScrolling) { setTimeout(flat, 150); return; }
+  const mid = innerHeight / 2, near = !opened ? [] : $$("main :is(h1,h2,h3,p,li), .footer__row")
+    .map(el => { const r = el.getBoundingClientRect(); return { el, y: r.top, d: Math.abs(r.top + r.height / 2 - mid), h: r.height }; })
+    .filter(t => t.h).sort((a, b) => a.d - b.d);
   html.style.overflowAnchor = "none";
   html.classList.add("no3d");
-  const dy = el.getBoundingClientRect().top - y;
-  if (opened && dy) scrollTo(0, scrollY + dy);
+  const ref = near.find(t => t.el.getBoundingClientRect().height);   // o que some junto com o 3D não serve de apoio
+  const dy = ref ? ref.el.getBoundingClientRect().top - ref.y : 0;
+  if (dy) scrollTo(0, scrollY + dy);
   setTimeout(() => (html.style.overflowAnchor = ""), 100);
   worldSettled = true;
   tryOpen();
