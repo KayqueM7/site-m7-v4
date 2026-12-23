@@ -128,6 +128,11 @@ HTML + CSS + JS puro, sem build.
 - **GSAP 3.15 + SplitText** — hoje gratuito; faz as linhas mascaradas dos títulos
 - **Lenis 1.3** — rolagem suave
 
+GSAP, SplitText, Lenis (`scripts/vendor/`) e as fontes (`assets/fonts/`, só o
+recorte latino) ficam no próprio site: carregados de fora, um servidor lento
+prendia o visitante na abertura. Para atualizar, troque o arquivo e o `?v=` no
+`index.html`. Só o three continua na CDN, e a página não espera por ele.
+
 ```
 v4/
 ├── index.html
@@ -139,8 +144,9 @@ v4/
 │   ├── shapes.js    # formações (símbolos, Brasil, hélice, "M7"…)
 │   ├── molecule.js  # molécula do ecossistema
 │   ├── capsule.js   # geometria e peles das cápsulas
-│   └── studio.js    # environment map procedural
-├── assets/          # logos + favicon
+│   ├── studio.js    # environment map procedural
+│   └── vendor/      # GSAP, SplitText e Lenis
+├── assets/          # logos, favicon, fontes e a imagem de prévia (1200×630)
 └── conduzindo-m7/   # fotos da diretoria (JPEG)
 ```
 
@@ -148,10 +154,21 @@ v4/
 
 - **WebGL ou CDN fora do ar** → `html.no3d`: fundo estático, painel do ecossistema
   vira texto, "M7" do rodapé em contorno CSS. A página inteira continua lá.
+  CDN que não responde conta como fora do ar depois de 12 s; a abertura sai em
+  3,2 s de qualquer jeito.
+- **`main.js` preso ou com erro** → um relógio no `index.html` tira a classe `js`
+  em 5 s e a página aparece inteira, estática. Se o `main.js` chegar depois, ele
+  respeita isso e não liga a abertura nem o 3D.
 - **`prefers-reduced-motion`** → o mundo 3D nem é carregado; sem abertura, sem
   rolagem suave, trechos presos viram fluxo normal. (Escrito para isso, mas não
   conferido com a preferência ligada no sistema.)
 - **Sem JavaScript** → conteúdo todo visível, sem trechos presos.
+
+## Prévia do link e troca de domínio
+
+As etiquetas de prévia (`og:` e `twitter:`) usam endereço completo, hoje o do
+github.io, e a página está com `noindex`. Ao mudar para o domínio da M7, no
+`<head>` do `index.html`: trocar os quatro endereços e **apagar o `noindex`**.
 
 ## Depuração
 
