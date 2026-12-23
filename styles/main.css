@@ -9,6 +9,12 @@
       que o WebGL mede e ocupa. Texto nunca disputa espaço com a cena.
    ===================================================================== */
 
+/* Fontes no próprio site: a folha do Google seguraria a primeira pintura.
+   São os mesmos arquivos variáveis que ele entrega, só o recorte latino. */
+@font-face{font-family:"Inter";font-weight:400 700;font-style:normal;font-display:swap;src:url(../assets/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Space Grotesk";font-weight:400 700;font-style:normal;font-display:swap;src:url(../assets/fonts/space-grotesk-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Caveat";font-weight:600 700;font-style:normal;font-display:swap;src:url(../assets/fonts/caveat-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root{
   --orange:#E94E1B;
   --orange-2:#FF7A3D;
@@ -137,6 +143,10 @@ main,.nav,.footer,.m-menu,.wa,.intro,.rail{position:relative;z-index:2}
    ===================================================================== */
 .intro{position:fixed;inset:0;z-index:900;pointer-events:none;display:grid;place-items:center;overflow:hidden}
 html:not(.js) .intro{display:none}
+/* quem move o cursor desenhado é o main.js: sem ele, volta o do sistema */
+html:not(.js) .cursor{display:none}
+html:not(.js) body{cursor:auto}
+html:not(.js) :is(a,button,.tilt,.member,.eco__view){cursor:revert}
 .intro__half{
   position:absolute;left:-6%;right:-6%;height:51%;background:var(--bg);
   transition:transform 1.25s var(--ease-io),border-radius 1.25s var(--ease-io);
@@ -406,6 +416,8 @@ html:not(.js) .intro{display:none}
   font-family:var(--ff-d);font-weight:600;font-size:clamp(16px,min(2vw,3.3vh),28px);line-height:1.15;letter-spacing:-.02em;
   color:var(--txt-3);transition:color .5s var(--ease),transform .7s var(--ease-o);
 }
+html:not(.js) .sitem__name{color:var(--txt)}
+html:not(.js) .struct__stage{display:none}
 .sitem.is-done .sitem__name{color:var(--txt-2)}
 .sitem button:hover .sitem__name{color:var(--txt)}
 .sitem.is-active .sitem__name{color:var(--txt);transform:translateX(clamp(6px,.8vw,14px))}

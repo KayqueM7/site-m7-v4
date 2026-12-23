@@ -14,7 +14,10 @@ const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const html = document.documentElement;
 const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
-const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
+// sem a classe "js", o relógio do index.html já desistiu da abertura e a página
+// está à mostra, estática: chegar atrasado não pode rearrumar o que alguém já lê
+const late = !html.classList.contains("js");
+const reduced = late || matchMedia("(prefers-reduced-motion:reduce)").matches;
 const { gsap, SplitText, Lenis } = window;
 const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -135,6 +138,7 @@ if (reduced) {
     addEventListener(ev, () => openSite(true), { once: true, passive: true })
   );
 }
+clearTimeout(window.__m7guard);   // daqui em diante a abertura tem hora para sair
 
 /* =================================================================
    ROLAGEM SUAVE
@@ -368,7 +372,8 @@ if (hasIO && !reduced) {
     runCounter(en.target);
     io.unobserve(en.target);
   }), { threshold: 0.5 });
-  pageCounters.forEach(c => io.observe(c));
+  // o HTML traz o número final, para quem ficar sem JS; aqui ele volta a zero e conta
+  pageCounters.forEach(c => { c.textContent = (c.dataset.prefix || "") + "0" + (c.dataset.suffix || ""); io.observe(c); });
   fireHeroCounters = () => heroCounters.forEach(runCounter);
 } else {
   pageCounters.forEach(setFinal);
@@ -579,13 +584,26 @@ requestAnimationFrame(tick);
 
 const canvas = $("#world");
 const webgl = () => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (_) { return false; } };
-const flat = () => { html.classList.add("no3d"); worldSettled = true; tryOpen(); };
+const flat = () => {
+  // o plano B encurta a página; se já tem gente lendo, a seção dela fica no lugar
+  const el = chapters[state.chapter].el, y = el.getBoundingClientRect().top;
+  html.style.overflowAnchor = "none";
+  html.classList.add("no3d");
+  const dy = el.getBoundingClientRect().top - y;
+  if (opened && dy) scrollTo(0, scrollY + dy);
+  setTimeout(() => (html.style.overflowAnchor = ""), 100);
+  worldSettled = true;
+  tryOpen();
+};
 
 // ?flat na URL força o modo sem 3D: serve para conferir o plano B
 if (reduced || !canvas || !webgl() || new URLSearchParams(location.search).has("flat")) {
   flat();
 } else {
-  import("./world.js")
+  // o three vem de CDN: se ela não responder em 12 s, vale o plano B em vez de
+  // deixar os palcos do 3D vazios
+  const stalled = new Promise((_, no) => setTimeout(() => no(new Error("a CDN não respondeu")), 12000));
+  Promise.race([import("./world.js"), stalled])
     .then(m => m.createWorld(canvas, { ecoView: ecoViewEl, onFocus, onHover }))
     .then(w => {
       world = w;
