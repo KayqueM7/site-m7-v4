@@ -168,8 +168,8 @@ v4/
 ## Prévia do link e troca de domínio
 
 As etiquetas de prévia (`og:` e `twitter:`) usam endereço completo, hoje o do
-github.io, e a página está com `noindex`. Ao mudar para o domínio da M7, no
-`<head>` do `index.html`: trocar os quatro endereços e **apagar o `noindex`**.
+github.io. Ao mudar para o domínio da M7, trocar os quatro endereços no `<head>`
+do `index.html`.
 
 ## Depuração
 
